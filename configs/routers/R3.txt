@@ -1,0 +1,136 @@
+=================================
+LAB 4
+=================================
+hostname R3
+e0/0
+ip add 142.13.15.2 255.255.255.252
+ipv6 add 2001:142:13:15::2/64
+no shut
+
+e0/1
+ip add 142.13.30.1 255.255.255.192
+ipv6 add 2001:142:13:30::1/64
+no shut
+
+router ospf 1
+router-id 5.5.5.5
+area 50 authentication message-digest
+network 142.13.15.2 0.0.0.0 area 50
+network 142.13.30.1 0.0.0.0 area 50
+passive-interface e0/1
+exit
+int e0/0
+ip ospf authentication message-digest
+ip ospf message-digest-key 1 md5 cisco
+interface e0/1
+ip ospf authentication message-digest
+ip ospf message-digest-key 1 md5 cisco
+
+ipv6 router ospf 1
+router-id 5.5.5.5
+passive-interface e0/1
+exit
+int e0/0
+ipv6 ospf 1 area 50
+int e0/1
+ipv6 ospf 1 area 50
+=================================
+LAB 5
+=================================
+int e0/2 
+ip add 192.168.105.1 255.255.255.128
+no shut
+int loopback 0 
+ip add 142.13.15.4 255.255.255.255
+no shut
+int loopback 1
+ip add 142.13.15.5 255.255.255.255
+no shut
+
+access-list 5 permit 192.168.105.0 0.0.0.63
+ip nat inside source list 5 interface Loopback 0 overload
+access-list 10 permit 192.168.105.64 0.0.0.63
+ip nat inside source list 10 interface Loopback 1 overload
+
+router ospf 1
+network 142.13.15.4 0.0.0.0 area 50
+network 142.13.15.5 0.0.0.0 area 50
+
+=================================
+LAB 7
+=================================
+ip dhcp excluded-address 192.168.105.1
+ip dhcp pool NET105_POOL
+network 192.168.105.0 255.255.255.128
+default-router 192.168.105.1
+dns-server 8.8.8.8
+
+ip access-list extended NET105_RESTRICT_IN
+permit udp any eq 68 any eq 67
+permit udp any eq 67 any eq 68
+deny ip 192.168.105.0 0.0.0.127 host 192.168.105.1 
+deny ip 192.168.105.0 0.0.0.127 host 142.13.30.1 
+deny ip 192.168.105.0 0.0.0.127 host 100.100.13.1 
+permit ip 192.168.105.0 0.0.0.127 142.13.30.0 0.0.0.63	
+deny ip 192.168.105.0 0.0.0.127 142.13.0.0 0.0.255.255	
+permit ip any any 					
+int e0/2
+ip access-group NET105_RESTRICT_IN in
+
+ip access-list extended BLOCK_OTHERS_TO_NET105
+permit icmp any any echo-reply
+deny ip 142.13.0.0 0.0.255.255 192.168.105.0 0.0.0.127
+permit ip any any 
+int e0/2
+ip access-group BLOCK_OTHERS_TO_NET105 out 
+
+ip access-list extended DMZ_RESTRICT_V4
+permit icmp any any echo-reply
+deny ip any any 
+int e0/1
+ip access-group DMZ_RESTRICT_V4 in 
+
+ipv6 access-list DMZ_RESTRICT_V6
+#remark Allow basic ICMPv6 needed for IPv6 to function
+permit icmp any any nd-ns
+permit icmp any any nd-na
+#(Critical for IPv6) Allow ICMPv6
+#IPv6 relies heavily on ICMP for finding neighbors (like ARP in IPv4). 
+#If you block this, connectivity might break.
+permit icmp any any echo-reply
+deny ipv6 any any 
+int e0/1
+ipv6 traffic-filter DMZ_RESTRICT_V6 in 
+
+=================================
+LAB 8
+=================================
+interface Tunnel0
+ip address 172.16.105.2 255.255.255.252
+tunnel source e0/0   
+tunnel destination 142.48.100.3 
+exit
+
+ip route 192.168.0.0 255.255.255.128 Tunnel0
+=================================
+LAB 9
+=================================
+lldp run
+
+ntp server 142.13.20.1 minpoll 4 maxpoll 4
+ntp source e0/0
+
+ip access-list extended DMZ_RESTRICT_V4
+permit icmp any any echo-reply
+permit tcp any any established
+deny ip any any 
+int e0/1
+ip access-group DMZ_RESTRICT_V4 in 
+
+logging host 100.200.13.2
+logging trap debugging  ! Optional: Sends all levels of logs
+logging on
+
+
+
+

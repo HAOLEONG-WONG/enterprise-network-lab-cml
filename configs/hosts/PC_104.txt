@@ -1,0 +1,52 @@
+=================================
+LAB 4
+=================================
+su
+ip a add 142.13.30.2/26 dev eth0 
+ip r add default via 142.13.30.1
+ip a add 2001:142:13:30::2/64 dev eth0
+ip -6 r replace default via 2001:142:13:30::1
+
+=================================
+LAB 6
+=================================
+su
+ip a add 142.13.30.2/26 dev eth0 
+ip r add default via 142.13.30.1
+ip a add 2001:142:13:30::2/64 dev eth0
+ip -6 r replace default via 2001:142:13:30::1
+
+=================================
+LAB 7
+=================================
+su
+ip a add 142.13.30.2/26 dev eth0
+ip r add default via 142.13.30.1
+ip a add 2001:142:13:30::2/64 dev eth0
+ip -6 route replace default via 2001:142:13:30::1 dev eth0
+
+telnet 192.168.105.2 80
+nc -zv 192.168.105.2 80
+
+=================================
+LAB 8
+=================================
+su
+ip a add 142.13.30.2/26 dev eth0
+ip r add default via 142.13.30.1
+ip a add 2001:142:13:30::2/64 dev eth0
+ip -6 route replace default via 2001:142:13:30::1 dev eth0
+
+=================================
+LAB 9
+=================================
+su
+ip a add 142.13.30.2/26 dev eth0
+ip r add default via 142.13.30.1
+ip a add 2001:142:13:30::2/64 dev eth0
+ip -6 route replace default via 2001:142:13:30::1 dev eth0
+
+apk update
+apk add iperf3
+
+iperf3 -s

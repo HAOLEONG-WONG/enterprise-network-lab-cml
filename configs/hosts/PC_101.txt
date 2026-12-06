@@ -1,0 +1,67 @@
+=================================
+LAB 2
+=================================
+su
+ip a add 142.13.1.10/25 dev eth0
+ip r add default via 142.13.1.1
+ip a add 2001:142:13:1::10/64 dev eth0
+ip -6 r add default via 2001:142:13:1::1
+
+=================================
+LAB 3
+=================================
+su
+ip a add 142.13.1.10/25 dev eth0
+ip r add default via  142.13.1.5
+ip a add 2001:142:13:1::10/64 dev eth0
+ip -6 route replace default via 2001:142:13:1::5 dev eth0
+
+=================================
+LAB 6
+=================================
+su
+ip a add 142.13.1.10/25 dev eth0
+ip r add default via  142.13.1.5
+ip a add 2001:142:13:1::10/64 dev eth0
+ip -6 route replace default via 2001:142:13:1::5 dev eth0
+
+ssh -l admin 100.100.13.2
+ssh -o KexAlgorithms=+diffie-hellman-group14-sha1 -o HostKeyAlgorithms=+ssh-rsa -l admin 100.100.13.2
+
+ssh -l admin [2001:100:100:13::2]
+ssh -o KexAlgorithms=+diffie-hellman-group14-sha1 -o HostKeyAlgorithms=+ssh-rsa -l admin [2001:100:100:13::2]
+
+=================================
+LAB 7
+=================================
+su
+ip a add 142.13.4.10/25 dev eth0
+ip r add default via 142.13.4.5
+ip a add 2001:142:13:3::10/64 dev eth0
+ip -6 route replace default via 2001:142:13:3::5 dev eth0
+
+=================================
+LAB 8
+=================================
+su
+ip a add 142.13.1.10/25 dev eth0
+ip r add default via 142.13.1.5
+ip a add 2001:142:13:1::10/64 dev eth0
+ip -6 route replace default via 2001:142:13:1::5 dev eth0
+
+=================================
+LAB 9
+=================================
+su
+ip a add 142.13.1.10/25 dev eth0
+ip r add default via 142.13.1.5 
+ip a add 2001:142:13:1::10/64 dev eth0 
+ip -6 route replace default via 2001:142:13:1::5 dev eth0 
+
+apk update
+apk add iperf3 
+
+ping -s 1200 142.48.50.2
+iperf3 -c 142.48.50.2 -u -b 0 
+
+

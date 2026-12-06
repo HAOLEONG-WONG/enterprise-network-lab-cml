@@ -1,0 +1,86 @@
+=================================
+LAB 4
+=================================
+hostname R2
+int e0/2
+ip add 142.13.14.2 255.255.255.0
+ipv6 add 2001:142:13:14::2/64
+no shut
+e0/0
+ip add 142.13.12.1 255.255.255.0
+ipv6 add 2001:142:13:12::1/64
+no shut
+e0/1
+ip add 142.13.13.1 255.255.255.0
+ipv6 add 2001:142:13:13::1/64
+no shut
+e0/3
+ip add 142.13.15.1 255.255.255.252
+ipv6 add 2001:142:13:15::1/64 
+no shut
+
+router ospf 1
+router-id 4.4.4.4
+area 0 authentication message-digest
+area 50 authentication message-digest
+network 142.13.12.1 0.0.0.0 area 0
+network 142.13.13.1 0.0.0.0 area 0
+network 142.13.14.2 0.0.0.0 area 0 
+network 142.13.15.1 0.0.0.0 area 50
+exit
+int range e0/0-2
+ip ospf authentication message-digest
+ip ospf message-digest-key 1 md5 cisco
+interface Port-channel1
+ip ospf authentication message-digest
+ip ospf message-digest-key 1 md5 [PASSWORD_A50]
+
+ipv6 router ospf 1
+router-id 4.4.4.4
+exit
+int range e0/0-2
+ipv6 ospf 1 area 0
+interface Port-channel1	#CANT DO THIS 
+int e0/3
+ipv6 ospf 1 area 50
+
+=================================
+LAB 5
+=================================
+int e0/3
+ip add 142.13.15.1 255.255.255.252
+no shut
+
+=================================
+LAB 6
+=================================
+ip dhcp excluded-address 142.13.2.1 142.13.2.5
+ip dhcp pool VLAN102_POOL
+network 142.13.2.0 255.255.255.128
+default-router 142.13.2.5		 
+dns-server 8.8.8.8
+
+=================================
+LAB 9
+=================================
+lldp run
+
+ntp server 142.13.20.1 minpoll 4 maxpoll 4 
+ntp source e0/2
+
+logging on
+logging console 
+logging host 100.200.13.2
+logging trap informational
+logging source-interface loopback0 
+
+int loopback 0 
+ip add 142.13.21.1 255.255.255.255
+no shut 
+router ospf 1
+router-id 4.4.4.4
+network 142.13.21.1 0.0.0.0 area 0 
+
+snmp-server view VIEW_ALL iso included
+snmp-server group GRP_V3 v3 priv read VIEW_ALL
+snmp-server user admin GRP_V3 v3 auth sha cisco123 priv aes 128 cisco123

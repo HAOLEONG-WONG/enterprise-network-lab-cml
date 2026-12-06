@@ -1,0 +1,164 @@
+=================================
+LAB 2
+=================================
+enable
+configure terminal
+ipv6 unicast-routing
+
+vtp domain LAB2
+vtp password cisco
+vtp mode server
+
+int Vlan 101
+ip address 142.13.1.2 255.255.255.128
+ipv6 address 2001:142:13:1::2/64
+no shut
+int Vlan 102
+ip address 142.13.2.2 255.255.255.128
+ipv6 address 2001:142:13:2::2/64
+no shut
+int Vlan 103
+ip address 142.13.4.2 255.255.254.0
+ipv6 address 2001:142:13:3::2/64
+no shut
+
+spanning-tree vlan 103 root primary
+
+int range Ethernet 0/0 - 2
+switchport trunk encapsulation dot1q
+switchport mode trunk 
+switchport trunk allowed vlan 101,102,103
+end
+
+=================================
+LAB 3
+=================================
+int e0/0
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport trunk allowed vlan 101,102,103
+channel-group 1 mode active
+
+int e1/0
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport trunk allowed vlan 101,102,103
+channel-group 1 mode active
+
+int port-channel1
+switchport mode trunk
+switchport trunk allowed vlan 101,102,103
+
+port-channel load-balance src-ip
+
+int e0/3
+no switchport 
+ip add 142.13.11.2 255.255.255.0
+ipv6 add 2001:142:13:11::2/64
+
+int vlan101
+standby 1 ip 142.13.1.5
+standby 1 priority 100
+standby 1 preempt
+standby 1 name VLAN101_HSRP
+standby version 2
+standby 4 ipv6 2001:142:13:1::5
+standby 4 priority 100
+standby 4 preempt
+standby 4 name VLAN101v6_HSRP
+
+int vlan102
+standby 2 ip 142.13.2.5
+standby 2 priority 120
+standby 2 preempt
+standby 2 name VLAN102_HSRP
+standby version 2
+standby 5 ipv6 2001:142:13:2::5/64
+standby 5 priority 120
+standby 5 preempt
+standby 5 name VLAN102v6_HSRP
+
+int vlan103
+standby 3 ip 142.13.4.5
+standby 3 priority 100
+standby 3 preempt
+standby 3 name VLAN103_HSRP
+standby 6 ipv6 2001:142:13:3::5/64
+standby 6 priority 100
+standby 6 preempt
+standby 6 name VLAN103v6_HSRP
+
+ip route 142.13.10.0 255.255.255.0 142.13.11.1
+ipv6 route 2001:142:13:10::/64 2001:142:13:11::1
+ip route 142.13.20.1 255.255.255.255 142.13.11.1
+ipv6 route 2001:142:13:20::1/128 2001:142:13:11::1
+
+=================================
+LAB 4
+=================================
+int e1/1
+no switchport 
+ip add 142.13.13.2 255.255.255.0
+ipv6 add 2001:142:13:13::2/64
+no shut
+
+no ip route 142.13.10.0 255.255.255.0 142.13.11.1
+no ip route 142.13.20.1 255.255.255.255 142.13.11.1
+no ipv6 route 2001:142:13:10::/64 2001:142:13:11::1
+no ipv6 route 2001:142:13:20::1/128 2001:142:13:11::1
+
+router ospf 1
+router-id 2.2.2.2
+ipv6 router ospf 1
+router-id 2.2.2.2
+exit
+
+int e0/3
+ip ospf authentication message-digest
+ip ospf message-digest-key 1 md5 cisco
+ip ospf 1 area 0
+ipv6 ospf 1 area 0
+
+int e1/1
+ip ospf authentication message-digest
+ip ospf message-digest-key 1 md5 cisco
+ip ospf 1 area 0
+ipv6 ospf 1 area 0
+
+int range vlan101 - 103
+ip ospf authentication message-digest
+ip ospf message-digest-key 1 md5 cisco
+ip ospf 1 area 0
+ipv6 ospf 1 area 0
+
+router ospf 1
+passive-interface Vlan101
+passive-interface Vlan102
+passive-interface Vlan103
+exit
+ipv6 router ospf 1 
+passive-interface Vlan101
+passive-interface Vlan102
+passive-interface Vlan103
+exit
+
+=================================
+LAB 6
+=================================
+int range e0/1-2
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 99
+
+int port-channel 1
+switchport trunk encapsulation dot1q
+switchport mode trunk 
+switchport nonegotiate
+switchport trunk native vlan 99 
+
+service dhcp
+int vlan102
+ip helper-address 142.13.13.1
+
+

@@ -1,0 +1,163 @@
+=================================
+LAB 4
+=================================
+hostname ISP 
+ipv6 unicast-routing
+
+int  g0/0
+ip add 100.100.13.2 255.255.255.252
+ipv6 add 2001:100:100:13::2/64
+no shut 
+int Loopback 0
+ip address 150.100.0.1 255.255.255.255
+ipv6 address 2001:150:100::1/128
+no shut
+
+ip route 142.13.0.0 255.255.0.0 100.100.13.1
+ipv6 route 2001:142:13::/48 2001:100:100:13::1
+ip route 150.100.0.0 255.255.0.0 Null0 
+ipv6 route 2001:150:100::/48 Null0
+
+=================================
+LAB 5
+=================================
+no ip route 142.13.0.0 255.255.0.0 100.100.13.1
+no ipv6 route 2001:142:13::/48 2001:100:100:13::1
+
+router bgp 113
+bgp router-id 1.1.1.1
+bgp log-neighbor-changes
+
+address-family ipv4 
+neighbor 100.100.13.1 remote-as 213
+neighbor 100.100.13.1 activate 
+neighbor 100.100.13.1 default-originate		 
+network 150.13.0.0 mask 255.255.0.0
+network 150.100.0.1 mask 255.255.255.255
+exit-address-family
+
+address-family ipv6
+neighbor 2001:100:100:13::1 remote-as 213
+neighbor 2001:100:100:13::1 activate 
+neighbor 2001:100:100:13::1 default-originate 	 
+network 2001:150:13::/64 
+network 2001:150:100::1/128
+exit-address-family
+
+=================================
+LAB 6
+=================================
+int g0/1
+ip add 100.100.50.2 255.255.255.252
+ipv6 add 2001:100:100:50::2/64 
+no shut
+
+router bgp 113
+bgp router-id 1.1.1.1
+address-family ipv4 
+neighbor 100.100.13.1 remote-as 213
+neighbor 100.100.13.1 activate 
+network 150.100.0.1 mask 255.255.255.255
+network 100.100.13.0 mask 255.255.255.252
+exit-address-family
+address-family ipv6
+neighbor 2001:100:100:13::1 remote-as 213
+neighbor 2001:100:100:13::1 activate 
+network 2001:150:100::1/128
+network 2001:100:100:13::/64
+exit-address-family
+
+router bgp 113
+address-family ipv4 
+neighbor 100.100.50.1 remote-as 148
+neighbor 100.100.50.1 activate 
+network 100.100.50.0 mask 255.255.255.252
+exit-address-family
+address-family ipv6
+neighbor 2001:100:100:50::1 remote-as 148
+neighbor 2001:100:100:50::1 activate 
+network 2001:100:100:50::/64
+exit-address-family
+
+username admin privilege 15 secret cisco
+
+aaa new-model
+aaa authentication login default local 
+aaa authorization exec default local
+
+ip domain name lab.local 
+crypto key generate rsa
+2048
+ip ssh version 2 
+
+ip access-list standard SSH_VLAN101
+permit 142.13.1.0 0.0.0.127
+deny any 
+
+line vty 0 4 
+transport input ssh 
+login authentication default 
+access-class SSH_VLAN101 in 
+
+=================================
+LAB 8
+=================================
+crypto isakmp policy 10
+encryption aes
+hash sha256
+authentication pre-share
+group 14
+lifetime 86400
+exit
+crypto isakmp key cisco address 100.100.50.1
+crypto isakmp key cisco address ipv6 2001:100:100:50::1/64
+
+crypto ipsec transform-set MY-SET esp-aes esp-sha-hmac
+exit
+
+ip access-list extended VPN-TRAFFIC-V4
+permit ip 142.13.1.0 0.0.0.127 142.48.50.0 0.0.0.63
+permit ip 142.13.30.0 0.0.0.63 142.48.2.128 0.0.0.127
+exit
+ipv6 access-list VPN-TRAFFIC-V6
+permit ipv6 2001:142:13:1::/64 2001:142:48:50::/64
+permit ipv6 2001:142:13:30::/64 2001:142:48:1::/64
+exit
+
+crypto map MY-MAP 10 ipsec-isakmp
+set peer 100.100.50.1
+set transform-set MY-SET
+match address VPN-TRAFFIC-V4
+exit
+crypto map ipv6 MY-MAPv6 10 ipsec-isakmp
+set peer 2001:100:100:50::1
+set transform-set MY-SET
+match address VPN-TRAFFIC-V6
+exit
+
+interface g0/1
+crypto map MY-MAP
+ipv6 crypto map MY-MAPv6
+exit
+
+=================================
+LAB 9
+=================================
+lldp run
+
+int g0/2 
+ip add 100.200.13.1 255.255.255.252
+no shut
+
+logging on
+logging console 
+logging host 100.200.13.2
+logging trap informational
+logging source-interface loopback0
+
+router bgp 113
+address-family ipv4
+network 100.200.13.0 mask 255.255.255.252
+exit-address-family
+
+
