@@ -20,7 +20,7 @@ A 10-lab project where I built a small but realistic **enterprise network** in C
 
 Everything runs on **both IPv4 and IPv6**.
 
-> 📄 **Full step-by-step documentation:** [`docs/Project_Documentation.docx`](docs/Project_Documentation.docx)
+> 📄 **Full step-by-step documentation:** [`docs/Project_Documentation.pdf`](docs/Project_Documentation.pdf)
 
 ## 🗺️ Topology
 
