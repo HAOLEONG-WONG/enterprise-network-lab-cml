@@ -111,8 +111,4 @@ A 5-switch, 4-host Mininet network where traffic type decides the path:
 
 > 🔒 All passwords and keys are lab-only placeholders.
 
-## 👤 Author
 
-**Your Name**: [GitHub](https://github.com/your-username) · [LinkedIn](https://www.linkedin.com/in/your-profile)
-
-*Completed as part of a university networking course.*
