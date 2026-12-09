@@ -27,6 +27,14 @@ It is a **hybrid lab**: the internal network (routers and switches) runs **virtu
 
 ![Network Topology](docs/topology.png)
 
+## 🖥️ Lab Environment
+
+| Layer | Platform | Used for |
+|---|---|---|
+| Virtual network | Cisco CML on <VMware / VirtualBox> | Routers, switches and end hosts |
+| SDN lab | Mininet VM on <VirtualBox / VMware> | Lab 10 OpenFlow topology |
+| Physical | Cisco 2911 router, Windows 10 lab PC | ISP router, SNMP/Syslog monitoring |
+
 ## 🏢 Real-World Scenario
 
 Imagine a company with a head office and a small branch:
@@ -54,7 +62,7 @@ This project builds and tests every part of that story.
 
 ## 🧰 Tools
 
-`Cisco CML` (IOL, IOL-L2, IOSv-L2) · `Physical Cisco 2911 ISR` · `Cisco IOS / IOS XE` · `Mininet` · `Open vSwitch` · `OpenFlow` · `iperf3` · `draw.io` · `Git & GitHub`
+`Cisco CML` (IOL, IOL-L2, IOSv-L2) · `Physical Cisco 2911 ISR` · `VMware` · `VirtualBox` · `Mininet` · `Open vSwitch` · `OpenFlow` · `iperf3` · `draw.io` · `Git & GitHub`
 
 ## 🛠️ Techniques & Skills
 
@@ -69,6 +77,7 @@ This project builds and tests every part of that story.
 | **SDN** | OpenFlow flow rules, per-flow path control in Mininet |
 | **Integration** | Connecting a virtual CML network to physical hardware |
 | **General** | Troubleshooting, network documentation, baselining, IP planning |
+
 
 ## 🧩 Project Journey
 
@@ -119,5 +128,5 @@ A 5-switch, 4-host Mininet network where traffic type decides the path:
 └── sdn/            Lab 10 topology + flow rules
 ```
 
-> 🔒 All passwords and keys are lab-only placeholders.
+> 🔒 All credentials are lab-only values.
 
